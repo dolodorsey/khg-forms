@@ -510,7 +510,7 @@ export default function TeamOnboardingForm({ initialEntity = '', previewKey = ''
                   <input value={form.emergency_contact_phone} onChange={(e) => set('emergency_contact_phone')(formatPhone(e.target.value))} inputMode="tel" />
                 </Field>
                 <h2 className="tj-h2 tj-wide">How should we reach you?</h2>
-                <Field label="Best way" wide>
+                <Field label="Best way" wide group>
                   <div className="tj-chips">
                     {REACH.map(([v, l]) => (
                       <button type="button" key={v} className={`tj-chip${form.preferred_contact_method === v ? ' is-on' : ''}`} onClick={() => set('preferred_contact_method')(v)}>{l}</button>
