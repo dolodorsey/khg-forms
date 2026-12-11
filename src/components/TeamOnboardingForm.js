@@ -136,13 +136,18 @@ function SignaturePad({ onChange }) {
   );
 }
 
-function Field({ label, hint, error, children, wide }) {
+// A field that holds one input is a <label>. A field that holds several controls
+// (checkbox lists, chips, the signature pad and its Clear button) is a <div>, because
+// a click anywhere inside a <label> is forwarded to its first control: on the
+// signature pad that pressed Clear signature at the end of every stroke.
+function Field({ label, hint, error, children, wide, group }) {
+  const Tag = group ? 'div' : 'label';
   return (
-    <label className={`tj-field${wide ? ' tj-wide' : ''}${error ? ' tj-has-error' : ''}`}>
+    <Tag className={`tj-field${wide ? ' tj-wide' : ''}${error ? ' tj-has-error' : ''}`} {...(group ? { role: 'group', 'aria-label': label } : {})}>
       <span className="tj-label">{label}</span>
       {children}
       {error ? <span className="tj-error">{error}</span> : hint ? <span className="tj-hint">{hint}</span> : null}
-    </label>
+    </Tag>
   );
 }
 
@@ -396,7 +401,7 @@ export default function TeamOnboardingForm({ initialEntity = '', previewKey = ''
             {step === 1 ? (
               <div className="tj-grid">
                 <h2 className="tj-h2 tj-wide">Which entities do you want to be involved with?</h2>
-                <Field label="Check every one you want in on" error={errors.involved_entities} wide>
+                <Field label="Check every one you want in on" error={errors.involved_entities} wide group>
                   <div className="tj-boxes">
                     {config.entities.map((e) => {
                       const on = form.involved_entities.includes(e.slug);
@@ -410,7 +415,7 @@ export default function TeamOnboardingForm({ initialEntity = '', previewKey = ''
                   </div>
                 </Field>
                 {form.involved_entities.length > 1 ? (
-                  <Field label="Your main entity" hint="Your work email and agreement use this one." error={errors.entity_slug} wide>
+                  <Field label="Your main entity" hint="Your work email and agreement use this one." error={errors.entity_slug} wide group>
                     <div className="tj-chips" role="radiogroup">
                       {config.entities.filter((e) => form.involved_entities.includes(e.slug)).map((e) => (
                         <button type="button" key={e.slug} role="radio" aria-checked={form.entity_slug === e.slug}
@@ -473,7 +478,7 @@ export default function TeamOnboardingForm({ initialEntity = '', previewKey = ''
                   </Field>
                 </div>
                 <h2 className="tj-h2 tj-wide">What are you into?</h2>
-                <Field label="Check anything that fits" hint="Optional. Helps us match you to the right work." wide>
+                <Field label="Check anything that fits" hint="Optional. Helps us match you to the right work." wide group>
                   <div className="tj-boxes">
                     {INTERESTS.map((v) => {
                       const on = form.interests.includes(v);
@@ -538,7 +543,7 @@ export default function TeamOnboardingForm({ initialEntity = '', previewKey = ''
                 <Field label="Type your full legal name to sign" error={errors.typed_signature} wide>
                   <input value={form.typed_signature} onChange={set('typed_signature')} disabled={!readToEnd} placeholder={squash(form.full_name)} />
                 </Field>
-                <Field label="Draw your signature" error={errors.signature} wide>
+                <Field label="Draw your signature" error={errors.signature} wide group>
                   {readToEnd ? <SignaturePad onChange={setSignature} /> : <div className="tj-sig-locked">Unlocks after you read the agreement.</div>}
                 </Field>
                 <label className={`tj-check tj-wide${errors.electronic_consent ? ' tj-has-error' : ''}`}>

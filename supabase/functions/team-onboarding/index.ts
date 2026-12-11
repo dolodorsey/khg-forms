@@ -9,7 +9,7 @@ import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const PREVIEW_KEY = Deno.env.get("ONBOARDING_PREVIEW_KEY") ?? "";
+const ENV_PREVIEW_KEY = Deno.env.get("ONBOARDING_PREVIEW_KEY") ?? "";
 const BUCKET = "nda-documents";
 const ALLOWED_ORIGINS = [
   "https://forms.thekollectivehospitality.com",
@@ -93,6 +93,16 @@ async function loadConfig() {
   ]);
   if (e1 || e2 || !nda) throw new Error("config_unavailable");
   return { entities: entities ?? [], nda };
+}
+
+// Preview key: the function secret if set, otherwise the service-only settings row made at setup.
+let cachedPreviewKey: string | null = null;
+async function previewKey() {
+  if (ENV_PREVIEW_KEY) return ENV_PREVIEW_KEY;
+  if (cachedPreviewKey !== null) return cachedPreviewKey;
+  const { data } = await db.from("team_onboarding_settings").select("value").eq("key", "preview_key").maybeSingle();
+  cachedPreviewKey = typeof data?.value === "string" && data.value.length >= 24 ? data.value : "";
+  return cachedPreviewKey;
 }
 
 // WinAnsi-safe text for the standard PDF font.
@@ -205,7 +215,8 @@ Deno.serve(async (req) => {
   try {
     if (req.method === "GET" && action === "config") {
       const { entities, nda } = await loadConfig();
-      const preview = !!PREVIEW_KEY && url.searchParams.get("preview") === PREVIEW_KEY;
+      const pk = await previewKey();
+      const preview = !!pk && url.searchParams.get("preview") === pk;
       return json({ ok: true, entities, nda, accepting: nda.status === "approved" || preview }, 200, origin);
     }
 
@@ -248,7 +259,8 @@ Deno.serve(async (req) => {
       if (body.nda_rendered_sha256 !== renderedSha) {
         return json({ ok: false, error: "The agreement on your screen is out of date. Reload the page and sign again." }, 409, origin);
       }
-      const previewOk = !!PREVIEW_KEY && body.preview_key === PREVIEW_KEY;
+      const pk = await previewKey();
+      const previewOk = !!pk && body.preview_key === pk;
       const payload = {
         ...body, preview_ok: previewOk, ip, user_agent: userAgent,
         nda_template_sha256: nda.body_sha256, nda_version_key: nda.version_key,
