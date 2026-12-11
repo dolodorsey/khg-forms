@@ -13,7 +13,7 @@ const normalize = (value = "") => decodeURIComponent(value).replace(/-/g, "_").t
 const pretty = (value = "") => value.replace(/[_-]/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
 
 // ---------- copy helpers ----------
-const KEEP_UPPER = new Set(["DJ", "VIP", "NYC", "ATL", "LA", "DC", "USA", "US", "KHG", "MC", "CEO", "PR", "UGC", "RSVP", "FAQ", "HBCU", "NBA", "NFL", "WNBA", "ATF", "OG", "XXX", "SOS", "II", "III", "IV", "TV", "LLC", "NIL", "AAU", "B2B", "RTD", "ID", "NOC"]);
+const KEEP_UPPER = new Set(["STUSH", "MAGA", "DJ", "VIP", "NYC", "ATL", "LA", "DC", "USA", "US", "KHG", "MC", "CEO", "PR", "UGC", "RSVP", "FAQ", "HBCU", "NBA", "NFL", "WNBA", "ATF", "OG", "XXX", "SOS", "II", "III", "IV", "TV", "LLC", "NIL", "AAU", "B2B", "RTD", "ID", "NOC"]);
 const SMALL_WORDS = new Set(["a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to", "vs", "with"]);
 
 // Only rewrites text that arrives fully upper-case; mixed-case copy is left as authored.
